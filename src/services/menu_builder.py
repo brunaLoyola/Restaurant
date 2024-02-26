@@ -14,16 +14,29 @@ class MenuBuilder:
 
     def make_order(self, dish_name: str) -> None:
         try:
-            curr_dish = [
-                dish
-                for dish in self.menu_data.dishes
-                if dish.name == dish_name
-            ][0]
-        except IndexError:
+            dish_to_order = next(dish for dish in self.menu_data.dishes
+                                 if dish.name == dish_name)
+        except StopIteration:
             raise ValueError("Dish does not exist")
 
-        self.inventory.consume_recipe(curr_dish.recipe)
+        self.inventory.consume_recipe(dish_to_order.recipe)
 
-    # Req 4
     def get_main_menu(self, restriction=None) -> List[Dict]:
-        pass
+        menu_items = []
+
+        for dish in self.menu_data.dishes:
+            if restriction and restriction in dish.get_restrictions():
+                continue
+            if not all(ingredient in self.inventory.inventory
+                       for ingredient in dish.get_ingredients()):
+                continue
+
+            menu_item_dict = {
+                "dish_name": dish.name,
+                "ingredients": dish.get_ingredients(),
+                "price": dish.price,
+                "restrictions": dish.get_restrictions(),
+            }
+            menu_items.append(menu_item_dict)
+
+        return menu_items
